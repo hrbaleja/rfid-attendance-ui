@@ -46,7 +46,7 @@ export function SnackbarProvider({ children }) {
       <Snackbar
         key={snackbar.key}
         open={snackbar.open}
-        autoHideDuration={4500}
+        autoHideDuration={1000}
         onClose={handleClose}
         anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
         sx={{ zIndex: (theme) => theme.zIndex.modal + 100 }}
@@ -54,12 +54,13 @@ export function SnackbarProvider({ children }) {
         <Alert
           onClose={handleClose}
           severity={snackbar.severity}
-          variant="filled"
+          variant="outlined"
           elevation={6}
           sx={{
             width: '100%',
             minWidth: { sm: 300 },
             maxWidth: 460,
+            bgcolor: 'background.paper',
             fontWeight: 600,
             borderRadius: 2.5,
             boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.22)'
