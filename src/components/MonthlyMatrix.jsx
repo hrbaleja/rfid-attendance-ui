@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSnackbar } from '../context/SnackbarContext';
 import {
   Box,
   Paper,
@@ -33,6 +34,7 @@ export default function MonthlyMatrix({
   selectedClass,
   setSelectedClass
 }) {
+  const snackbar = useSnackbar();
   const [search, setSearch] = useState('');
 
   const daysInMonth = monthlyData?.daysInMonth || 31;
@@ -43,7 +45,7 @@ export default function MonthlyMatrix({
   });
 
   const exportMonthlyCSV = () => {
-    if (matrix.length === 0) return alert('No records to export');
+    if (matrix.length === 0) return snackbar.warning('No records to export.');
     const dayHeaders = Array.from({ length: daysInMonth }, (_, i) => (i + 1 < 10 ? '0' + (i + 1) : String(i + 1)));
     const headers = [
       'GR_No',

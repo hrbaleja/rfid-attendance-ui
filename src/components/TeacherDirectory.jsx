@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api';
+import { useSnackbar } from '../context/SnackbarContext';
 import {
   Box,
   Paper,
@@ -29,6 +30,7 @@ import {
 } from '@mui/icons-material';
 
 export default function TeacherDirectory() {
+  const snackbar = useSnackbar();
   const [teachers, setTeachers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -81,7 +83,7 @@ export default function TeacherDirectory() {
       if (editingTeacher) {
         const res = await api.put(`/api/teachers/${editingTeacher._id}`, form);
         if (res.data.success) {
-          alert(res.data.message || 'Teacher assignment updated successfully!');
+          snackbar.success(res.data.message || 'Teacher assignment updated successfully!');
           setIsModalOpen(false);
           setEditingTeacher(null);
           setForm({ className: '', teacherName: '', phone: '', email: '' });
@@ -90,24 +92,25 @@ export default function TeacherDirectory() {
       } else {
         const res = await api.post('/api/teachers', form);
         if (res.data.success) {
-          alert(res.data.message || 'Class teacher assigned successfully!');
+          snackbar.success(res.data.message || 'Class teacher assigned successfully!');
           setIsModalOpen(false);
           setForm({ className: '', teacherName: '', phone: '', email: '' });
           fetchTeachers();
         }
       }
     } catch (err) {
-      alert(err.response?.data?.message || err.message);
+      snackbar.error(err.response?.data?.message || err.message);
     }
   };
 
   const handleDelete = async (id, className) => {
     if (!window.confirm(`Remove teacher assignment for Class ${className}?`)) return;
     try {
-      await api.delete(`/api/teachers/${id}`);
+      const res = await api.delete(`/api/teachers/${id}`);
+      snackbar.success(res.data?.message || `Teacher assignment removed for Class ${className}.`);
       fetchTeachers();
     } catch (e) {
-      alert(e.response?.data?.message || e.message);
+      snackbar.error(e.response?.data?.message || e.message);
     }
   };
 

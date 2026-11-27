@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import api from './api';
 import { socket } from './socket';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { SnackbarProvider } from './context/SnackbarContext';
 import { Container, Box, Typography, CircularProgress } from '@mui/material';
 
 import LoginView from './components/LoginView';
@@ -197,8 +198,10 @@ function Dashboard() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <Dashboard />
-    </AuthProvider>
+    <SnackbarProvider>
+      <AuthProvider>
+        <Dashboard />
+      </AuthProvider>
+    </SnackbarProvider>
   );
 }

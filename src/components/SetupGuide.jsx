@@ -14,7 +14,6 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Alert,
   Stack
 } from '@mui/material';
 import {
@@ -111,14 +110,29 @@ export default function SetupGuide({ config }) {
               Learn how to wire your ESP32 microcontroller with the MFRC522 RFID reader, status LEDs, and buzzer.
             </Typography>
 
-            <Alert severity="warning" icon={<WarningIcon />} sx={{ mb: 3, borderRadius: 2 }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
-                CRITICAL POWER WARNING:
-              </Typography>
-              <Typography variant="body2">
-                Always connect the MFRC522 reader VCC pin to <strong>3.3V</strong> on the ESP32. Connecting to the 5V pin will permanently burn the RFID chip.
-              </Typography>
-            </Alert>
+            <Paper
+              elevation={0}
+              sx={{
+                p: 2,
+                mb: 3,
+                borderRadius: 2,
+                bgcolor: '#fffbeb',
+                border: '1px solid #fde68a',
+                display: 'flex',
+                gap: 1.5,
+                alignItems: 'flex-start'
+              }}
+            >
+              <WarningIcon sx={{ color: 'warning.main', mt: 0.25, flexShrink: 0 }} />
+              <Box>
+                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#92400e' }}>
+                  CRITICAL POWER WARNING:
+                </Typography>
+                <Typography variant="body2" sx={{ color: '#78350f' }}>
+                  Always connect the MFRC522 reader VCC pin to <strong>3.3V</strong> on the ESP32. Connecting to the 5V pin will permanently burn the RFID chip.
+                </Typography>
+              </Box>
+            </Paper>
 
             <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1.5 }}>
               Pinout Connection Table

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import api from '../api';
 import { socket } from '../socket';
+import { useSnackbar } from '../context/SnackbarContext';
 import {
   Box,
   Paper,
@@ -26,7 +27,6 @@ import {
   Select,
   MenuItem,
   InputAdornment,
-  Alert,
   Switch,
   Autocomplete
 } from '@mui/material';
@@ -55,6 +55,7 @@ const INITIAL_STUDENT_FORM = {
 };
 
 export default function StudentDirectory({ onStudentChanged }) {
+  const snackbar = useSnackbar();
   const [students, setStudents] = useState([]);
   const [teacherClasses, setTeacherClasses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -66,8 +67,6 @@ export default function StudentDirectory({ onStudentChanged }) {
   const [editingStudent, setEditingStudent] = useState(null);
   const [studentForm, setStudentForm] = useState(INITIAL_STUDENT_FORM);
   const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState(null);
-  const [feedback, setFeedback] = useState(null);
   const [detectedUid, setDetectedUid] = useState('');
 
   useEffect(() => {
@@ -99,10 +98,7 @@ export default function StudentDirectory({ onStudentChanged }) {
         setStudents(studentsRes.value.data.students || []);
       } else if (studentsRes.status === 'rejected') {
         console.error(studentsRes.reason);
-        setFeedback({
-          type: 'error',
-          text: studentsRes.reason?.message || 'Failed to load student directory.'
-        });
+        snackbar.error(studentsRes.reason?.message || 'Failed to load student directory.');
       }
 
       if (teachersRes.status === 'fulfilled' && teachersRes.value.data.success) {
@@ -133,7 +129,6 @@ export default function StudentDirectory({ onStudentChanged }) {
   const handleOpenAddModal = () => {
     setEditingStudent(null);
     setStudentForm(INITIAL_STUDENT_FORM);
-    setFormError(null);
     setIsModalOpen(true);
   };
 
@@ -152,7 +147,6 @@ export default function StudentDirectory({ onStudentChanged }) {
       parentEmail: student.parentEmail || '',
       isActive: student.isActive !== false
     });
-    setFormError(null);
     setIsModalOpen(true);
   };
 
@@ -161,12 +155,10 @@ export default function StudentDirectory({ onStudentChanged }) {
     setIsModalOpen(false);
     setEditingStudent(null);
     setStudentForm(INITIAL_STUDENT_FORM);
-    setFormError(null);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setFormError(null);
 
     const payload = {
       grNo: studentForm.grNo.trim().toUpperCase(),
@@ -190,7 +182,7 @@ export default function StudentDirectory({ onStudentChanged }) {
       !payload.parentName ||
       !payload.parentPhone
     ) {
-      setFormError('GR Number, RFID UID, Full Name, Class, Parent Name, and Parent Mobile are required.');
+      snackbar.error('GR Number, RFID UID, Full Name, Class, Parent Name, and Parent Mobile are required.');
       return;
     }
 
@@ -199,10 +191,7 @@ export default function StudentDirectory({ onStudentChanged }) {
       if (editingStudent) {
         const res = await api.put(`/api/students/${editingStudent._id}`, payload);
         if (res.data.success) {
-          setFeedback({
-            type: 'success',
-            text: res.data.message || `Student ${payload.fullName} updated successfully.`
-          });
+          snackbar.success(res.data.message || `Student ${payload.fullName} updated successfully.`);
           setIsModalOpen(false);
           setEditingStudent(null);
           setStudentForm(INITIAL_STUDENT_FORM);
@@ -212,10 +201,7 @@ export default function StudentDirectory({ onStudentChanged }) {
       } else {
         const res = await api.post('/api/students', payload);
         if (res.data.success) {
-          setFeedback({
-            type: 'success',
-            text: res.data.message || `Student ${payload.fullName} registered successfully.`
-          });
+          snackbar.success(res.data.message || `Student ${payload.fullName} registered successfully.`);
           setIsModalOpen(false);
           setStudentForm(INITIAL_STUDENT_FORM);
           await fetchDirectoryData();
@@ -223,7 +209,7 @@ export default function StudentDirectory({ onStudentChanged }) {
         }
       }
     } catch (err) {
-      setFormError(err.message || 'Failed to save student details.');
+      snackbar.error(err.message || 'Failed to save student details.');
     } finally {
       setSubmitting(false);
     }
@@ -233,14 +219,11 @@ export default function StudentDirectory({ onStudentChanged }) {
     if (!window.confirm(`Are you sure you want to remove student "${name}"?`)) return;
     try {
       const res = await api.delete(`/api/students/${id}`);
-      setFeedback({
-        type: 'success',
-        text: res.data?.message || `Student ${name} removed successfully.`
-      });
+      snackbar.success(res.data?.message || `Student ${name} removed successfully.`);
       await fetchDirectoryData();
       if (onStudentChanged) onStudentChanged();
     } catch (err) {
-      setFeedback({ type: 'error', text: err.message });
+      snackbar.error(err.message);
     }
   };
 
@@ -378,16 +361,6 @@ export default function StudentDirectory({ onStudentChanged }) {
         </Box>
       </Paper>
 
-      {feedback && (
-        <Alert
-          severity={feedback.type}
-          onClose={() => setFeedback(null)}
-          sx={{ borderRadius: 2.5 }}
-        >
-          {feedback.text}
-        </Alert>
-      )}
-
       {/* Students Data Table */}
       <Paper elevation={0} sx={{ borderRadius: 3, overflow: 'hidden', width: '100%' }}>
         <TableContainer sx={{ maxHeight: 650, width: '100%' }}>
@@ -519,12 +492,6 @@ export default function StudentDirectory({ onStudentChanged }) {
 
         <Box component="form" onSubmit={handleSubmit}>
           <DialogContent dividers>
-            {formError && (
-              <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2 }}>
-                {formError}
-              </Alert>
-            )}
-
             <Stack spacing={2}>
               {/* Row 1: GR No, Roll No, Class */}
               <Box

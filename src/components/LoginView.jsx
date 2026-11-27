@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useSnackbar } from '../context/SnackbarContext';
 import {
   Box,
   Card,
@@ -9,10 +10,8 @@ import {
   Button,
   IconButton,
   InputAdornment,
-  Alert,
   Avatar,
-  Stack,
-  useTheme
+  Stack
 } from '@mui/material';
 import {
   LockOutlined as LockIcon,
@@ -26,22 +25,21 @@ import {
 
 export default function LoginView() {
   const { login } = useAuth();
-  const theme = useTheme();
+  const snackbar = useSnackbar();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError(null);
     setLoading(true);
 
     try {
       await login(email, password);
+      snackbar.success('Signed in successfully.');
     } catch (err) {
-      setError(err.message || 'Authentication failed. Please check credentials.');
+      snackbar.error(err.message || 'Authentication failed. Please check credentials.');
     } finally {
       setLoading(false);
     }
@@ -134,13 +132,6 @@ export default function LoginView() {
               Sign in with your administrator credentials
             </Typography>
           </Box>
-
-          {/* Error Message */}
-          {error && (
-            <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2 }}>
-              {error}
-            </Alert>
-          )}
 
           {/* Form */}
           <Box component="form" onSubmit={handleSubmit} noValidate>

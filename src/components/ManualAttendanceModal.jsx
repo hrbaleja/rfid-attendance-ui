@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import api from '../api';
+import { useSnackbar } from '../context/SnackbarContext';
 import {
   Dialog,
   DialogTitle,
@@ -16,7 +17,6 @@ import {
   Checkbox,
   Button,
   IconButton,
-  Alert,
   Stack,
   Grid
 } from '@mui/material';
@@ -27,6 +27,7 @@ import {
 } from '@mui/icons-material';
 
 export default function ManualAttendanceModal({ isOpen, onClose, onRefresh }) {
+  const snackbar = useSnackbar();
   const [form, setForm] = useState({
     identifier: '',
     status: 'Present',
@@ -36,28 +37,23 @@ export default function ManualAttendanceModal({ isOpen, onClose, onRefresh }) {
     custom_message: ''
   });
   const [loading, setLoading] = useState(false);
-  const [resultMsg, setResultMsg] = useState(null);
 
   if (!isOpen) return null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setResultMsg(null);
 
     try {
       const res = await api.post('/api/attendance/manual', form);
       if (res.data.success) {
-        setResultMsg({ type: 'success', text: res.data.message });
+        snackbar.success(res.data.message);
         setForm((prev) => ({ ...prev, identifier: '', custom_message: '' }));
         if (onRefresh) onRefresh();
-        setTimeout(() => {
-          onClose();
-          setResultMsg(null);
-        }, 1500);
+        onClose();
       }
     } catch (err) {
-      setResultMsg({ type: 'error', text: err.message });
+      snackbar.error(err.message);
     } finally {
       setLoading(false);
     }
@@ -87,12 +83,6 @@ export default function ManualAttendanceModal({ isOpen, onClose, onRefresh }) {
 
       <Box component="form" onSubmit={handleSubmit}>
         <DialogContent dividers>
-          {resultMsg && (
-            <Alert severity={resultMsg.type} sx={{ mb: 2.5, borderRadius: 2 }}>
-              {resultMsg.text}
-            </Alert>
-          )}
-
           <Stack spacing={2.5}>
             <TextField
               fullWidth

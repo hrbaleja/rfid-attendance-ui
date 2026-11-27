@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api';
 import { socket } from '../socket';
+import { useSnackbar } from '../context/SnackbarContext';
 import {
   Box,
   Paper,
@@ -11,7 +12,6 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  Alert,
   Chip,
   Stack,
   Divider,
@@ -37,9 +37,8 @@ export default function CardEnrollment({ config, onStudentAdded }) {
     parentEmail: ''
   });
 
+  const snackbar = useSnackbar();
   const [loading, setLoading] = useState(false);
-  const [successMsg, setSuccessMsg] = useState(null);
-  const [errorMsg, setErrorMsg] = useState(null);
 
   useEffect(() => {
     const handleUnregisteredCard = (data) => {
@@ -59,13 +58,11 @@ export default function CardEnrollment({ config, onStudentAdded }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setSuccessMsg(null);
-    setErrorMsg(null);
 
     try {
       const res = await api.post('/api/students', formData);
       if (res.data.success) {
-        setSuccessMsg(
+        snackbar.success(
           `Card [${formData.rfidUid}] successfully assigned to ${formData.fullName} (${formData.className})!`
         );
         setFormData({
@@ -84,7 +81,7 @@ export default function CardEnrollment({ config, onStudentAdded }) {
         if (onStudentAdded) onStudentAdded();
       }
     } catch (err) {
-      setErrorMsg(err.message);
+      snackbar.error(err.message);
     } finally {
       setLoading(false);
     }
@@ -191,18 +188,6 @@ export default function CardEnrollment({ config, onStudentAdded }) {
             <SparklesIcon sx={{ color: 'primary.main', fontSize: 20 }} /> Student Details & Card
             Assignment
           </Typography>
-
-          {successMsg && (
-            <Alert severity="success" sx={{ mb: 2.5, borderRadius: 2 }}>
-              {successMsg}
-            </Alert>
-          )}
-
-          {errorMsg && (
-            <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2 }}>
-              {errorMsg}
-            </Alert>
-          )}
 
           <Box component="form" onSubmit={handleSubmit}>
             <Stack spacing={2.5}>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import api from '../api';
+import { useSnackbar } from '../context/SnackbarContext';
 import {
   Box,
   Paper,
@@ -43,6 +44,7 @@ export default function DailyAttendance({
   setSelectedClass,
   onRefresh
 }) {
+  const snackbar = useSnackbar();
   const [searchTerm, setSearchTerm] = useState('');
   const [clearing, setClearing] = useState(false);
 
@@ -68,7 +70,7 @@ export default function DailyAttendance({
   });
 
   const exportCSV = () => {
-    if (records.length === 0) return alert('No records to export');
+    if (records.length === 0) return snackbar.warning('No records to export.');
     const headers = [
       'Date',
       'Time',
@@ -124,11 +126,11 @@ export default function DailyAttendance({
     try {
       const res = await api.post('/api/attendance/clear-day', { date: selectedDate });
       if (res.data.success) {
-        alert(res.data.message);
+        snackbar.success(res.data.message);
         if (onRefresh) onRefresh();
       }
     } catch (err) {
-      alert(`Error clearing attendance: ${err.message}`);
+      snackbar.error(`Error clearing attendance: ${err.message}`);
     } finally {
       setClearing(false);
     }

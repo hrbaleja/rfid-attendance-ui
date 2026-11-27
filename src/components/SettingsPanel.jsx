@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import api, { API_BASE_URL } from '../api';
+import api from '../api';
+import { useSnackbar } from '../context/SnackbarContext';
 import {
   Box,
   Paper,
@@ -8,14 +9,11 @@ import {
   Stack,
   TextField,
   FormControl,
-  InputLabel,
   Select,
   MenuItem,
   FormControlLabel,
   Checkbox,
   Button,
-  Divider,
-  Alert,
   Chip
 } from '@mui/material';
 import {
@@ -39,11 +37,11 @@ import {
 } from '@mui/icons-material';
 
 export default function SettingsPanel({ config, setConfig, onRefresh }) {
+  const snackbar = useSnackbar();
   const [saving, setSaving] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const [testEmailLoading, setTestEmailLoading] = useState(false);
   const [testEmailTarget, setTestEmailTarget] = useState('');
-  const [testEmailStatus, setTestEmailStatus] = useState(null);
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -51,11 +49,11 @@ export default function SettingsPanel({ config, setConfig, onRefresh }) {
     try {
       const res = await api.put('/api/config', config);
       if (res.data.success) {
-        alert('School configuration updated successfully in MongoDB Atlas!');
+        snackbar.success('School configuration updated successfully.');
         if (onRefresh) onRefresh();
       }
     } catch (err) {
-      alert('Save error: ' + err.message);
+      snackbar.error('Save error: ' + err.message);
     } finally {
       setSaving(false);
     }
@@ -66,9 +64,9 @@ export default function SettingsPanel({ config, setConfig, onRefresh }) {
     setActionLoading(true);
     try {
       const res = await api.post('/api/attendance/trigger-daily-cutoff');
-      alert(res.data.message);
+      snackbar.success(res.data.message);
     } catch (e) {
-      alert(e.message);
+      snackbar.error(e.message);
     } finally {
       setActionLoading(false);
     }
@@ -79,24 +77,23 @@ export default function SettingsPanel({ config, setConfig, onRefresh }) {
     setActionLoading(true);
     try {
       const res = await api.post('/api/attendance/trigger-monthly-reports');
-      alert(res.data.message);
+      snackbar.success(res.data.message);
     } catch (e) {
-      alert(e.message);
+      snackbar.error(e.message);
     } finally {
       setActionLoading(false);
     }
   };
 
   const handleSendTestEmail = async () => {
-    if (!testEmailTarget) return alert('Please enter target email address.');
+    if (!testEmailTarget.trim()) return snackbar.warning('Please enter target email address.');
     setTestEmailLoading(true);
-    setTestEmailStatus(null);
     try {
-      const res = await api.post('/api/config/test-email', { targetEmail: testEmailTarget });
-      setTestEmailStatus({ success: true, message: res.data.message });
+      const res = await api.post('/api/config/test-email', { targetEmail: testEmailTarget.trim() });
+      snackbar.success(res.data.message);
     } catch (e) {
       const errMsg = e.response?.data?.message || e.message;
-      setTestEmailStatus({ success: false, message: errMsg });
+      snackbar.error(errMsg);
     } finally {
       setTestEmailLoading(false);
     }
@@ -392,9 +389,25 @@ export default function SettingsPanel({ config, setConfig, onRefresh }) {
               </Stack>
 
               {/* Cloud Hosting Notice */}
-              <Alert severity="info" sx={{ mb: 2.5, fontSize: '0.8rem', bgcolor: '#ecfdf5', color: '#065f46', border: '1px solid #a7f3d0' }}>
-                <strong>Cloud Server Notice (Railway):</strong> Railway blocks raw SMTP ports (465/587). To ensure emails deliver seamlessly on Railway, enter a free <strong>Brevo API Key</strong> (<a href="https://brevo.com" target="_blank" rel="noreferrer" style={{ color: '#047857', fontWeight: 600 }}>brevo.com</a> - 300 free/day) or <strong>Resend API Key</strong> (<a href="https://resend.com" target="_blank" rel="noreferrer" style={{ color: '#047857', fontWeight: 600 }}>resend.com</a>) below. For local testing, Gmail SMTP works directly.
-              </Alert>
+              <Paper
+                elevation={0}
+                sx={{
+                  p: 1.5,
+                  mb: 2.5,
+                  borderRadius: 2,
+                  bgcolor: '#ecfdf5',
+                  color: '#065f46',
+                  border: '1px solid #a7f3d0',
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: 1
+                }}
+              >
+                <InfoIcon sx={{ fontSize: 18, color: '#047857', mt: '2px', flexShrink: 0 }} />
+                <Typography variant="caption" sx={{ fontSize: '0.8rem', color: '#065f46' }}>
+                  <strong>Cloud Server Notice (Railway):</strong> Railway blocks raw SMTP ports (465/587). To ensure emails deliver seamlessly on Railway, enter a free <strong>Brevo API Key</strong> (<a href="https://brevo.com" target="_blank" rel="noreferrer" style={{ color: '#047857', fontWeight: 600 }}>brevo.com</a> - 300 free/day) or <strong>Resend API Key</strong> (<a href="https://resend.com" target="_blank" rel="noreferrer" style={{ color: '#047857', fontWeight: 600 }}>resend.com</a>) below. For local testing, Gmail SMTP works directly.
+                </Typography>
+              </Paper>
 
               <Grid container spacing={2}>
                 <Grid item xs={12} sm={6}>
@@ -479,14 +492,6 @@ export default function SettingsPanel({ config, setConfig, onRefresh }) {
                     {testEmailLoading ? 'Dispatching...' : 'Send Test Email'}
                   </Button>
                 </Stack>
-                {testEmailStatus && (
-                  <Alert
-                    severity={testEmailStatus.success ? 'success' : 'error'}
-                    sx={{ mt: 1.5, fontSize: '0.82rem' }}
-                  >
-                    {testEmailStatus.message}
-                  </Alert>
-                )}
               </Box>
             </Paper>
 
