@@ -49,7 +49,7 @@ export default function Navbar({ activeTab, setActiveTab, isConnected, schoolNam
 
   const navItems = [
     { id: 'live', label: 'Live Gate Stream', icon: SensorsIcon },
-    { id: 'enroll', label: 'Card Enrollment Studio', icon: ContactlessIcon },
+    { id: 'enroll', label: 'Card Enrollment', icon: ContactlessIcon },
     { id: 'daily', label: 'Daily Reports', icon: TodayIcon },
     { id: 'monthly', label: 'Monthly Matrix', icon: CalendarMonthIcon },
     { id: 'students', label: 'Student Directory', icon: SchoolIcon },
