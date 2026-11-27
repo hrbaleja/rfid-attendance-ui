@@ -53,16 +53,30 @@ function Dashboard() {
       }
     };
 
+    const onAttendanceRecordCleared = (payload) => {
+      fetchDailyAttendance();
+      const todayStr = new Date().toISOString().slice(0, 10);
+      if (payload?.date === todayStr) {
+        setLiveScans((prev) =>
+          prev.filter(
+            (scan) => scan.id !== payload?.id && scan.student?.id !== payload?.studentId
+          )
+        );
+      }
+    };
+
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
     socket.on('NEW_ATTENDANCE_SCAN', onScan);
     socket.on('ATTENDANCE_CLEARED', onAttendanceCleared);
+    socket.on('ATTENDANCE_RECORD_CLEARED', onAttendanceRecordCleared);
 
     return () => {
       socket.off('connect', onConnect);
       socket.off('disconnect', onDisconnect);
       socket.off('NEW_ATTENDANCE_SCAN', onScan);
       socket.off('ATTENDANCE_CLEARED', onAttendanceCleared);
+      socket.off('ATTENDANCE_RECORD_CLEARED', onAttendanceRecordCleared);
     };
   }, [isAuthenticated]);
 

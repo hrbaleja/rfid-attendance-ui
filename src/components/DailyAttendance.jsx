@@ -13,6 +13,7 @@ import {
   InputLabel,
   InputAdornment,
   Button,
+  IconButton,
   Chip,
   Table,
   TableBody,
@@ -47,6 +48,7 @@ export default function DailyAttendance({
   const snackbar = useSnackbar();
   const [searchTerm, setSearchTerm] = useState('');
   const [clearing, setClearing] = useState(false);
+  const [clearingId, setClearingId] = useState(null);
 
   const stats = dailyData?.stats || {
     totalLogged: 0,
@@ -133,6 +135,27 @@ export default function DailyAttendance({
       snackbar.error(`Error clearing attendance: ${err.message}`);
     } finally {
       setClearing(false);
+    }
+  };
+
+  const handleClearSingleRecord = async (record) => {
+    const confirmPrompt = window.confirm(
+      `Clear attendance record for "${record.fullName}" (${record.grNo}) on ${record.date}?\n\n` +
+        `This deletes only this student's attendance entry for ${record.date} so they can scan again.`
+    );
+    if (!confirmPrompt) return;
+
+    setClearingId(record._id);
+    try {
+      const res = await api.delete(`/api/attendance/${record._id}`);
+      if (res.data.success) {
+        snackbar.success(res.data.message || `Cleared attendance for ${record.fullName}.`);
+        if (onRefresh) onRefresh();
+      }
+    } catch (err) {
+      snackbar.error(`Error clearing record: ${err.message}`);
+    } finally {
+      setClearingId(null);
     }
   };
 
@@ -433,19 +456,22 @@ export default function DailyAttendance({
                 <TableCell>Status</TableCell>
                 <TableCell>Method</TableCell>
                 <TableCell>Alerts Dispatched</TableCell>
+                <TableCell align="right" sx={{ pr: 3 }}>
+                  Clear
+                </TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {records.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} align="center" sx={{ py: 6, color: 'text.secondary' }}>
+                  <TableCell colSpan={10} align="center" sx={{ py: 6, color: 'text.secondary' }}>
                     <PeopleIcon sx={{ fontSize: 40, color: 'divider', mb: 1, display: 'block', mx: 'auto' }} />
                     No attendance records logged for this date.
                   </TableCell>
                 </TableRow>
               ) : (
                 records.map((r, idx) => (
-                  <TableRow key={idx} hover>
+                  <TableRow key={r._id || idx} hover>
                     <TableCell sx={{ fontFamily: 'monospace', fontWeight: 600 }}>{r.time}</TableCell>
                     <TableCell sx={{ fontWeight: 700 }}>{r.grNo}</TableCell>
                     <TableCell>{r.rollNo || '-'}</TableCell>
@@ -472,6 +498,19 @@ export default function DailyAttendance({
                           sx={{ fontSize: '0.68rem', height: 22 }}
                         />
                       </Stack>
+                    </TableCell>
+                    <TableCell align="right" sx={{ pr: 3 }}>
+                      <IconButton
+                        size="small"
+                        color="error"
+                        disabled={clearingId === r._id || clearing}
+                        onClick={() => handleClearSingleRecord(r)}
+                        title={`Clear attendance for ${r.fullName}`}
+                        aria-label={`Clear attendance for ${r.fullName}`}
+                        sx={{ bgcolor: '#fff1f2', '&:hover': { bgcolor: '#ffe4e6' } }}
+                      >
+                        <DeleteIcon fontSize="small" />
+                      </IconButton>
                     </TableCell>
                   </TableRow>
                 ))
