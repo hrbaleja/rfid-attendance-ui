@@ -170,7 +170,9 @@ function Dashboard() {
           />
         )}
 
-        {activeTab === 'students' && <StudentDirectory />}
+        {activeTab === 'students' && (
+          <StudentDirectory onStudentChanged={fetchDailyAttendance} />
+        )}
 
         {activeTab === 'teachers' && <TeacherDirectory />}
 

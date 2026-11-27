@@ -4,7 +4,7 @@ const theme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: '#2563eb',
+      main: '#1877F2',
       light: '#3b82f6',
       dark: '#1d4ed8',
       contrastText: '#ffffff'

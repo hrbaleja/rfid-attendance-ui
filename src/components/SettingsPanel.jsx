@@ -498,7 +498,7 @@ export default function SettingsPanel({ config, setConfig, onRefresh }) {
               startIcon={<SaveIcon />}
               sx={{ py: 1.3, fontWeight: 700 }}
             >
-              {saving ? 'Saving...' : 'Save Settings to MongoDB Atlas'}
+              {saving ? 'Saving...' : 'Save Settings'}
             </Button>
           </Stack>
         </Box>
