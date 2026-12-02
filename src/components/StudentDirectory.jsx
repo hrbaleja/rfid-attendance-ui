@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import api from '../api';
 import { socket } from '../socket';
 import { useSnackbar } from '../context/SnackbarContext';
+import { CLASS_OPTIONS, mergeClassOptions } from '../constants/classes';
 import {
   Box,
   Paper,
@@ -45,7 +46,7 @@ const INITIAL_STUDENT_FORM = {
   rollNo: '',
   rfidUid: '',
   fullName: '',
-  className: '9A',
+  className: CLASS_OPTIONS[0],
   gender: 'Boy',
   dob: '',
   parentName: '',
@@ -115,16 +116,10 @@ export default function StudentDirectory({ onStudentChanged }) {
     }
   };
 
-  const availableClasses = useMemo(() => {
-    return Array.from(
-      new Set([
-        '9A',
-        '10A',
-        ...teacherClasses,
-        ...students.map((s) => s.className).filter(Boolean)
-      ])
-    ).sort();
-  }, [students, teacherClasses]);
+  const availableClasses = useMemo(
+    () => mergeClassOptions(teacherClasses, students.map((s) => s.className)),
+    [students, teacherClasses]
+  );
 
   const handleOpenAddModal = () => {
     setEditingStudent(null);
@@ -139,7 +134,7 @@ export default function StudentDirectory({ onStudentChanged }) {
       rollNo: student.rollNo || '',
       rfidUid: student.rfidUid || '',
       fullName: student.fullName || '',
-      className: student.className || '9A',
+      className: student.className || CLASS_OPTIONS[0],
       gender: student.gender || 'Boy',
       dob: student.dob || '',
       parentName: student.parentName || '',
@@ -536,7 +531,7 @@ export default function StudentDirectory({ onStudentChanged }) {
                     }))
                   }
                   renderInput={(params) => (
-                    <TextField {...params} required size="small" label="Class" placeholder="e.g. 9A" />
+                    <TextField {...params} required size="small" label="Class" placeholder="e.g. 8A, 9A, 10C" />
                   )}
                 />
               </Box>

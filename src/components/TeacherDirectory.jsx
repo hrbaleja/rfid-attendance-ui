@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api';
 import { useSnackbar } from '../context/SnackbarContext';
+import { CLASS_OPTIONS } from '../constants/classes';
 import {
   Box,
   Paper,
@@ -19,7 +20,8 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  TextField
+  TextField,
+  Autocomplete
 } from '@mui/material';
 import {
   Badge as BadgeIcon,
@@ -243,14 +245,27 @@ export default function TeacherDirectory() {
         <Box component="form" onSubmit={handleSubmit}>
           <DialogContent dividers>
             <Stack spacing={2.5}>
-              <TextField
-                fullWidth
-                size="small"
-                required
-                label="Class Name"
-                placeholder="e.g. 9A, 10B"
+              <Autocomplete
+                freeSolo
+                options={CLASS_OPTIONS}
                 value={form.className}
-                onChange={(e) => setForm({ ...form, className: e.target.value.toUpperCase() })}
+                inputValue={form.className}
+                onChange={(_, newValue) =>
+                  setForm((prev) => ({ ...prev, className: String(newValue || '').toUpperCase() }))
+                }
+                onInputChange={(_, newInputValue) =>
+                  setForm((prev) => ({ ...prev, className: String(newInputValue || '').toUpperCase() }))
+                }
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    fullWidth
+                    size="small"
+                    required
+                    label="Class Name"
+                    placeholder="e.g. 8A, 9A, 10C"
+                  />
+                )}
               />
 
               <TextField

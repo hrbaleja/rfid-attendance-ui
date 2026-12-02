@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSnackbar } from '../context/SnackbarContext';
+import { mergeClassOptions } from '../constants/classes';
 import {
   Box,
   Paper,
@@ -81,13 +82,9 @@ export default function MonthlyMatrix({
     document.body.removeChild(link);
   };
 
-  const availableClasses = Array.from(
-    new Set([
-      '9A',
-      '10A',
-      ...matrix.map((r) => r.className).filter(Boolean)
-    ])
-  ).sort();
+  const availableClasses = mergeClassOptions(
+    matrix.map((r) => r.className)
+  );
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, width: '100%' }}>

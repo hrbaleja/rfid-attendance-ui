@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import api from '../api';
 import { socket } from '../socket';
 import { useSnackbar } from '../context/SnackbarContext';
+import { CLASS_OPTIONS } from '../constants/classes';
 import {
   Box,
   Paper,
@@ -29,7 +30,7 @@ export default function CardEnrollment({ config, onStudentAdded }) {
     fullName: '',
     grNo: '',
     rollNo: '',
-    className: '9A',
+    className: CLASS_OPTIONS[0],
     gender: 'Boy',
     dob: '',
     parentName: '',
@@ -70,7 +71,7 @@ export default function CardEnrollment({ config, onStudentAdded }) {
           fullName: '',
           grNo: '',
           rollNo: '',
-          className: '9A',
+          className: CLASS_OPTIONS[0],
           gender: 'Boy',
           dob: '',
           parentName: '',
@@ -270,8 +271,11 @@ export default function CardEnrollment({ config, onStudentAdded }) {
                     value={formData.className}
                     onChange={(e) => setFormData({ ...formData, className: e.target.value })}
                   >
-                    <MenuItem value="9A">Class 9A</MenuItem>
-                    <MenuItem value="10A">Class 10A</MenuItem>
+                    {CLASS_OPTIONS.map((cls) => (
+                      <MenuItem key={cls} value={cls}>
+                        Class {cls}
+                      </MenuItem>
+                    ))}
                   </Select>
                 </FormControl>
 
@@ -424,7 +428,7 @@ export default function CardEnrollment({ config, onStudentAdded }) {
                   {formData.fullName || 'STUDENT NAME'}
                 </Typography>
                 <Typography variant="caption" sx={{ color: 'grey.400' }}>
-                  Class: <strong>{formData.className || '9A'}</strong> | Roll:{' '}
+                  Class: <strong>{formData.className || CLASS_OPTIONS[0]}</strong> | Roll:{' '}
                   <strong>{formData.rollNo || '-'}</strong>
                 </Typography>
               </Box>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import api from '../api';
 import { useSnackbar } from '../context/SnackbarContext';
+import { mergeClassOptions } from '../constants/classes';
 import {
   Box,
   Paper,
@@ -194,13 +195,9 @@ export default function DailyAttendance({
     );
   };
 
-  const availableClasses = Array.from(
-    new Set([
-      '9A',
-      '10A',
-      ...(dailyData?.records || []).map((r) => r.className).filter(Boolean)
-    ])
-  ).sort();
+  const availableClasses = mergeClassOptions(
+    (dailyData?.records || []).map((r) => r.className)
+  );
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, width: '100%' }}>
