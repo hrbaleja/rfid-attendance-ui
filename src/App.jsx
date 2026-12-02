@@ -66,11 +66,16 @@ function Dashboard() {
       }
     };
 
+    const onDailyCutoffComplete = () => {
+      fetchDailyAttendance();
+    };
+
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
     socket.on('NEW_ATTENDANCE_SCAN', onScan);
     socket.on('ATTENDANCE_CLEARED', onAttendanceCleared);
     socket.on('ATTENDANCE_RECORD_CLEARED', onAttendanceRecordCleared);
+    socket.on('DAILY_CUTOFF_COMPLETE', onDailyCutoffComplete);
 
     return () => {
       socket.off('connect', onConnect);
@@ -78,6 +83,7 @@ function Dashboard() {
       socket.off('NEW_ATTENDANCE_SCAN', onScan);
       socket.off('ATTENDANCE_CLEARED', onAttendanceCleared);
       socket.off('ATTENDANCE_RECORD_CLEARED', onAttendanceRecordCleared);
+      socket.off('DAILY_CUTOFF_COMPLETE', onDailyCutoffComplete);
     };
   }, [isAuthenticated]);
 

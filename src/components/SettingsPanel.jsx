@@ -77,7 +77,13 @@ export default function SettingsPanel({ config, setConfig, onRefresh }) {
   };
 
   const handleTriggerDaily = async () => {
-    if (!window.confirm('Mark all unscanned students today as Absent and dispatch daily reports to teachers and principal now?')) return;
+    if (
+      !window.confirm(
+        'Mark all unscanned students today as Absent, send Leave/Absent notifications (Email + SMS/WhatsApp) to their parents, and dispatch daily reports to teachers and principal now?'
+      )
+    ) {
+      return;
+    }
     setActionLoading(true);
     try {
       const res = await api.post('/api/attendance/trigger-daily-cutoff');
