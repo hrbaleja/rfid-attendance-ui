@@ -489,7 +489,7 @@ export default function DailyAttendance({
                     <TableCell>
                       <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
                         {[
-                          { label: 'SMS', status: r.smsStatus || 'SENT', error: r.smsError },
+                          // { label: 'SMS', status: r.smsStatus || 'SENT', error: r.smsError },
                           ...(r.emailStatus ? [{ label: 'Email', status: r.emailStatus, error: r.emailError }] : [])
                         ].map((item) => {
                           const chipColor =
