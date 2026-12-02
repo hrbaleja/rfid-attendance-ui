@@ -15,6 +15,7 @@ import TeacherDirectory from './components/TeacherDirectory';
 import SettingsPanel from './components/SettingsPanel';
 import ManualAttendanceModal from './components/ManualAttendanceModal';
 import CardEnrollment from './components/CardEnrollment';
+import SystemLogs from './components/SystemLogs';
 import SetupGuide from './components/SetupGuide';
 
 function Dashboard() {
@@ -190,6 +191,8 @@ function Dashboard() {
         )}
 
         {activeTab === 'teachers' && <TeacherDirectory />}
+
+        {activeTab === 'logs' && <SystemLogs />}
 
         {activeTab === 'settings' && (
           <SettingsPanel config={config} setConfig={setConfig} onRefresh={fetchConfig} />

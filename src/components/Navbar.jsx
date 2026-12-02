@@ -27,6 +27,7 @@ import {
   Badge as BadgeIcon,
   Settings as SettingsIcon,
   MenuBook as MenuBookIcon,
+  ReceiptLong as ReceiptLongIcon,
   EditNote as EditNoteIcon,
   WifiOff as WifiOffIcon,
   Logout as LogoutIcon,
@@ -54,6 +55,7 @@ export default function Navbar({ activeTab, setActiveTab, isConnected, schoolNam
     { id: 'monthly', label: 'Monthly Matrix', icon: CalendarMonthIcon },
     { id: 'students', label: 'Student Directory', icon: SchoolIcon },
     { id: 'teachers', label: 'Class Teachers', icon: BadgeIcon },
+    { id: 'logs', label: 'System Logs', icon: ReceiptLongIcon },
     { id: 'settings', label: 'Settings', icon: SettingsIcon },
     { id: 'guide', label: 'Setup Guide', icon: MenuBookIcon }
   ];

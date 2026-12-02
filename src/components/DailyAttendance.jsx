@@ -15,6 +15,7 @@ import {
   Button,
   IconButton,
   Chip,
+  Tooltip,
   Table,
   TableBody,
   TableCell,
@@ -489,14 +490,40 @@ export default function DailyAttendance({
                       />
                     </TableCell>
                     <TableCell>
-                      <Stack direction="row" spacing={0.5}>
-                        <Chip
-                          label={`SMS: ${r.smsStatus || 'SENT'}`}
-                          size="small"
-                          color={r.smsStatus === 'FAILED' ? 'error' : 'success'}
-                          variant="outlined"
-                          sx={{ fontSize: '0.68rem', height: 22 }}
-                        />
+                      <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                        {[
+                          { label: 'SMS', status: r.smsStatus || 'SENT', error: r.smsError },
+                          ...(r.emailStatus ? [{ label: 'Email', status: r.emailStatus, error: r.emailError }] : [])
+                        ].map((item) => {
+                          const chipColor =
+                            item.status === 'FAILED'
+                              ? 'error'
+                              : item.status === 'PENDING'
+                              ? 'warning'
+                              : item.status === 'SKIPPED'
+                              ? 'default'
+                              : 'success';
+                          const tooltipText = item.error
+                            ? item.error
+                            : item.status === 'FAILED'
+                            ? `${item.label} delivery failed — open System Logs for details`
+                            : `${item.label}: ${item.status}`;
+                          return (
+                            <Tooltip key={item.label} title={tooltipText} arrow>
+                              <Chip
+                                label={`${item.label}: ${item.status}`}
+                                size="small"
+                                color={chipColor}
+                                variant="outlined"
+                                sx={{
+                                  fontSize: '0.68rem',
+                                  height: 22,
+                                  cursor: item.error || item.status === 'FAILED' ? 'help' : 'default'
+                                }}
+                              />
+                            </Tooltip>
+                          );
+                        })}
                       </Stack>
                     </TableCell>
                     <TableCell align="right" sx={{ pr: 3 }}>

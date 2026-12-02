@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import api from '../api';
+import { socket } from '../socket';
 import { useSnackbar } from '../context/SnackbarContext';
 import {
   Box,
@@ -42,6 +43,22 @@ export default function SettingsPanel({ config, setConfig, onRefresh }) {
   const [actionLoading, setActionLoading] = useState(false);
   const [testEmailLoading, setTestEmailLoading] = useState(false);
   const [testEmailTarget, setTestEmailTarget] = useState('');
+
+  useEffect(() => {
+    const onTestEmailResult = (payload) => {
+      if (!payload) return;
+      if (payload.success) {
+        snackbar.success(payload.message || 'Test email delivered!');
+      } else {
+        snackbar.error(payload.message || 'Failed to send test email.');
+      }
+    };
+
+    socket.on('TEST_EMAIL_RESULT', onTestEmailResult);
+    return () => {
+      socket.off('TEST_EMAIL_RESULT', onTestEmailResult);
+    };
+  }, [snackbar]);
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -90,7 +107,11 @@ export default function SettingsPanel({ config, setConfig, onRefresh }) {
     setTestEmailLoading(true);
     try {
       const res = await api.post('/api/config/test-email', { targetEmail: testEmailTarget.trim() });
-      snackbar.success(res.data.message);
+      if (res.data.queued) {
+        snackbar.info(res.data.message);
+      } else {
+        snackbar.success(res.data.message);
+      }
     } catch (e) {
       const errMsg = e.response?.data?.message || e.message;
       snackbar.error(errMsg);
@@ -136,7 +157,7 @@ export default function SettingsPanel({ config, setConfig, onRefresh }) {
           Settings are stored in MongoDB Atlas and take effect immediately.
         </Typography>
 
-        <Box component="form" onSubmit={handleSave}>
+        <Box component="form" onSubmit={handleSave} autoComplete="off">
           <Stack spacing={3}>
             {/* School Details */}
             <Paper elevation={0} sx={{ p: 2.5, borderRadius: 2.5, bgcolor: '#f8fafc', border: '1px solid #e2e8f0' }}>
@@ -415,11 +436,13 @@ export default function SettingsPanel({ config, setConfig, onRefresh }) {
                     fullWidth
                     size="small"
                     type="password"
+                    name="brevo_api_key"
                     label="Brevo (Sendinblue) API Key (Recommended for Cloud)"
                     placeholder="xkeysib-..."
                     value={config.brevoApiKey || ''}
                     onChange={(e) => setConfig({ ...config, brevoApiKey: e.target.value })}
                     helperText="Free 300 emails/day, no custom domain required"
+                    inputProps={{ autoComplete: 'new-password' }}
                     InputProps={{ sx: { fontFamily: 'monospace', fontSize: '0.85rem' } }}
                   />
                 </Grid>
@@ -428,11 +451,13 @@ export default function SettingsPanel({ config, setConfig, onRefresh }) {
                     fullWidth
                     size="small"
                     type="password"
+                    name="resend_api_key"
                     label="Resend API Key (Alternative HTTPS API)"
                     placeholder="re_..."
                     value={config.resendApiKey || ''}
                     onChange={(e) => setConfig({ ...config, resendApiKey: e.target.value })}
                     helperText="Free 100 emails/day over HTTPS Port 443"
+                    inputProps={{ autoComplete: 'new-password' }}
                     InputProps={{ sx: { fontFamily: 'monospace', fontSize: '0.85rem' } }}
                   />
                 </Grid>
@@ -442,9 +467,11 @@ export default function SettingsPanel({ config, setConfig, onRefresh }) {
                     fullWidth
                     size="small"
                     type="email"
+                    name="smtp_sender_user"
                     label="Sender Email / Gmail User"
                     value={config.smtpUser || ''}
                     onChange={(e) => setConfig({ ...config, smtpUser: e.target.value })}
+                    inputProps={{ autoComplete: 'off' }}
                   />
                 </Grid>
                 <Grid item xs={12} sm={4}>
@@ -452,9 +479,11 @@ export default function SettingsPanel({ config, setConfig, onRefresh }) {
                     fullWidth
                     size="small"
                     type="password"
+                    name="smtp_app_password"
                     label="Gmail App Password"
                     value={config.smtpPass || ''}
                     onChange={(e) => setConfig({ ...config, smtpPass: e.target.value })}
+                    inputProps={{ autoComplete: 'new-password' }}
                     InputProps={{ sx: { fontFamily: 'monospace' } }}
                     helperText="Used for local or unblocked SMTP delivery"
                   />
